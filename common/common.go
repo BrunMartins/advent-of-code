@@ -16,7 +16,6 @@ type StringOrStringArray interface {
 
 var (
 	puzzleInput     = "puzzleinput.txt"
-	defaultTestMode = false
 	puzzleTestInput = "puzzle-test.txt"
 	Truthy          = true
 	Falsy           = false
@@ -60,16 +59,17 @@ func createPathToPuzzleInput(file string) (*string, error) {
 }
 
 func OpenPuzzleInput(testMode *bool) (*os.File, error) {
-	var file *string
-	if testMode != nil && testMode != &defaultTestMode {
-		file, _ = createPathToPuzzleInput(puzzleTestInput)
-	} else {
-		file, _ = createPathToPuzzleInput(puzzleInput)
+	name := puzzleInput
+	if testMode != nil && *testMode {
+		name = puzzleTestInput
 	}
 
-	puzzleFile, err := os.Open(*file)
+	file, err := createPathToPuzzleInput(name)
+	if err != nil {
+		return nil, err
+	}
 
-	return puzzleFile, err
+	return os.Open(*file)
 }
 
 func ArrayAtoI(report []string) []int {
@@ -101,9 +101,10 @@ func ReverseString(str string) string {
 }
 
 func StringToStringArray(str string) []string {
-	strs := make([]string, len(str)) // Create a string slice of the same length
-	for i, r := range str {
-		strs[i] = string(r) // Convert each rune to a string
+	runes := []rune(str)
+	strs := make([]string, len(runes))
+	for i, r := range runes {
+		strs[i] = string(r)
 	}
 	return strs
 }

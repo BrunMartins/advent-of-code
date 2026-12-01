@@ -36,19 +36,19 @@
 | Day 10: Elves Look, Elves Say | ★★ | go, js |
 | Day 11: Corporate Policy | ★★ | go, js |
 | Day 12: JSAbacusFramework.io | ★☆ | go, js |
-| Day 13 | ☆☆ | go (template) |
-| Day 14 | ☆☆ | go (template) |
-| Day 15 | ☆☆ | go (template) |
-| Day 16 | ☆☆ | go (template) |
-| Day 17 | ☆☆ | go (template) |
-| Day 18 | ☆☆ | go (template) |
-| Day 19 | ☆☆ | go (template) |
-| Day 20 | ☆☆ | go (template) |
-| Day 21 | ☆☆ | go (template) |
-| Day 22 | ☆☆ | go (template) |
-| Day 23 | ☆☆ | go (template) |
-| Day 24 | ☆☆ | go (template) |
-| Day 25 | ☆☆ | go (template) |
+| Day 13: Knights of the Dinner Table | ☆☆ | js |
+| Day 14: Reindeer Olympics | ☆☆ | js |
+| Day 15: Science for Hungry People | ☆☆ | js |
+| Day 16: Aunt Sue | ☆☆ | js |
+| Day 17: No Such Thing as Too Much | ☆☆ | js |
+| Day 18: Like a GIF For Your Yard | ☆☆ | js |
+| Day 19: Medicine for Rudolph | ☆☆ | js |
+| Day 20: Infinite Elves and Infinite Houses | ☆☆ | js |
+| Day 21: RPG Simulator 20XX | ☆☆ | js |
+| Day 22: Wizard Simulator 20XX | ☆☆ | js |
+| Day 23: Opening the Turing Lock | ☆☆ | js |
+| Day 24: It Hangs in the Balance | ☆☆ | js |
+| Day 25: Let It Snow | ☆☆ | js |
 
 ## 2016
 
@@ -150,4 +150,4 @@
 ## 👥 Other People Doing Advent of Code
 
 ---
-*README generated on December 01, 2026 at 17:57*
+*README generated on December 01, 2026 at 19:21*

@@ -7,7 +7,7 @@ show_usage() {
     echo "Usage: $0 [OPTIONS]"
     echo ""
     echo "Options:"
-    echo "  -d, --day <day>       Puzzle day (1-25)"
+    echo "  -d, --day <day>       Puzzle day (1-25, or 1-12 from 2025)"
     echo "  -y, --year <year>     Puzzle year"
     echo "  -l, --lang <lang>     Language (go|js|javascript). If not specified, auto-detect"
     echo "  -h, --help           Show this help message"
@@ -59,18 +59,29 @@ if [ $YEAR -eq 0 ]; then
     YEAR=$(date +%Y)
 fi
 
-if [ $DAY -eq 0 ]; then
-    DAY=$(date +%d | sed 's/^0*//')  # Remove leading zeros
-fi
-
-# Validate inputs
-if [ $DAY -lt 1 ] || [ $DAY -gt 25 ]; then
-    echo "Error: Day must be between 1 and 25, got $DAY"
+if [ $YEAR -lt 2015 ]; then
+    echo "Error: Year must be 2015 or later, got $YEAR"
     exit 1
 fi
 
-if [ $YEAR -lt 2015 ]; then
-    echo "Error: Year must be 2015 or later, got $YEAR"
+# From 2025 onwards the event only has 12 days
+if [ $YEAR -ge 2025 ]; then
+    MAX_DAY=12
+else
+    MAX_DAY=25
+fi
+
+if [ $DAY -eq 0 ]; then
+    DAY=$(date +%d | sed 's/^0*//')  # Remove leading zeros
+    if [ $DAY -gt $MAX_DAY ]; then
+        echo "Error: Today is day $DAY, but $YEAR only has $MAX_DAY puzzles. Use --day to pick one"
+        exit 1
+    fi
+fi
+
+# Validate inputs
+if [ $DAY -lt 1 ] || [ $DAY -gt $MAX_DAY ]; then
+    echo "Error: Day must be between 1 and $MAX_DAY for $YEAR, got $DAY"
     exit 1
 fi
 
@@ -84,7 +95,8 @@ GO_PATH="${DIR_PATH}/${GO_FILE}"
 JS_PATH="${DIR_PATH}/${JS_FILE}"
 
 # Function to run Go solution
-run_go() {
+# Runs in a subshell so the cd below doesn't affect the next language
+run_go() (
     if [ ! -f "$GO_PATH" ]; then
         echo "Error: Go file does not exist at $GO_PATH"
         exit 1
@@ -108,10 +120,11 @@ run_go() {
         echo "Error running Go file"
         exit 1
     fi
-}
+)
 
 # Function to run JavaScript solution
-run_js() {
+# Runs in a subshell so the cd below doesn't affect the next language
+run_js() (
     if [ ! -f "$JS_PATH" ]; then
         echo "Error: JavaScript file does not exist at $JS_PATH"
         exit 1
@@ -135,7 +148,7 @@ run_js() {
         echo "Error running JavaScript file"
         exit 1
     fi
-}
+)
 
 # Auto-detect language if not specified
 if [ -z "$SOLUTION_LANG" ]; then
@@ -163,10 +176,10 @@ IFS=, read -ra SOLUTION_LANGS <<< "$SOLUTION_LANG"
 for l in "${SOLUTION_LANGS[@]}"; do
   case $l in  
       go|golang)
-          run_go
+          run_go || exit 1
           ;;
       js|javascript|node)
-          run_js
+          run_js || exit 1
           ;;
       *)
           echo "Error: Unsupported language '$SOLUTION_LANG'. Use 'go' or 'js'"

@@ -19,21 +19,16 @@ const DEFAULT_TEST_MODE = false;
  * @returns {string} - The puzzle input content
  */
 function readPuzzleInput(testMode = DEFAULT_TEST_MODE, callerDir = null) {
+  const filename = testMode ? PUZZLE_TEST_INPUT : PUZZLE_INPUT;
+  // Use caller's __dirname if provided, otherwise try current working directory
+  const baseDir = callerDir || process.cwd();
+  const inputPath = path.join(baseDir, filename);
   try {
-    const filename = testMode ? PUZZLE_TEST_INPUT : PUZZLE_INPUT;
-    // Use caller's __dirname if provided, otherwise try current working directory
-    const baseDir = callerDir || process.cwd();
-    const inputPath = path.join(baseDir, filename);
     console.log(`Reading from: ${inputPath}`);
     return fs.readFileSync(inputPath, "utf8").trim();
   } catch (error) {
     console.error(`Error reading puzzle input: ${error.message}`);
-    console.error(
-      `Attempted to read from: ${path.join(
-        callerDir || process.cwd(),
-        filename
-      )}`
-    );
+    console.error(`Attempted to read from: ${inputPath}`);
     process.exit(1);
   }
 }
@@ -45,7 +40,7 @@ function readPuzzleInput(testMode = DEFAULT_TEST_MODE, callerDir = null) {
  * @returns {string[]} - Array of input lines
  */
 function getInputLines(puzzleInput = null, testMode = DEFAULT_TEST_MODE) {
-  const input = puzzleInput || readPuzzleInput(testMode);
+  const input = puzzleInput ?? readPuzzleInput(testMode);
   return input.split("\n").filter((line) => line.length > 0);
 }
 
@@ -57,9 +52,9 @@ function getInputLines(puzzleInput = null, testMode = DEFAULT_TEST_MODE) {
  */
 function getWholeInputContent(
   puzzleInput = null,
-  testMode = DEFAULT_TEST_MODE
+  testMode = DEFAULT_TEST_MODE,
 ) {
-  const input = puzzleInput || readPuzzleInput(testMode);
+  const input = puzzleInput ?? readPuzzleInput(testMode);
   return input.replace(/\n/g, "");
 }
 
@@ -116,7 +111,7 @@ function max(a, b) {
  * @returns {string} - Reversed string
  */
 function reverseString(str) {
-  return str.split("").reverse().join("");
+  return Array.from(str).reverse().join("");
 }
 
 /**
@@ -125,7 +120,7 @@ function reverseString(str) {
  * @returns {string[]} - Array of character strings
  */
 function stringToStringArray(str) {
-  return str.split("");
+  return Array.from(str);
 }
 
 /**
@@ -189,6 +184,15 @@ function sum(numbers) {
 }
 
 /**
+ * Multiply an array of numbers
+ * @param {number[]} numbers - Array of numbers to multiply
+ * @returns {number} - Product of all numbers
+ */
+function mult(numbers) {
+  return numbers.reduce((acc, num) => acc * num, 1);
+}
+
+/**
  * Create a 2D grid from input lines
  * @param {string[]} lines - Array of input lines
  * @returns {string[][]} - 2D array representing the grid
@@ -210,12 +214,14 @@ function measureTime(fn, ...args) {
   return { result, elapsed };
 }
 
+/**
+ * Ask a single question on stdin/stdout
+ * @param {string} question - Prompt to show
+ * @returns {Promise<string>} - The answer typed by the user
+ */
 function askQuestion(question) {
-  return new Promise((resolve) => {
-    rl.question(question, (answer) => {
-      resolve(answer);
-    });
-  });
+  const { rl, askQuestion: ask } = createReadlineInterface();
+  return ask(question).finally(() => rl.close());
 }
 
 module.exports = {
@@ -234,6 +240,7 @@ module.exports = {
   // Array utilities
   arrayAtoI,
   sum,
+  mult,
   createGrid,
 
   // Math utilities

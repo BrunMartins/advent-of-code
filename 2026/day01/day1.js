@@ -3,47 +3,36 @@ const common = require("../../common");
 
 function solvePuzzlePart1(puzzleInput) {
   let result = 0;
-  const crateIdList = [];
+  const crateIdMap = new Map();
 
-  // console.log(getInputLines(puzzleInput))
   for (let crateId of common.getInputLines(puzzleInput)) {
-    crateId = Number(crateId);
-    if (!crateIdList[crateId]) {
-      crateIdList[crateId] = 0;
-    }
-    crateIdList[crateId] += 1;
+    crateIdMap.set(crateId, (crateIdMap.get(crateId) ?? 0) + 1);
   }
 
-  result = crateIdList
-    .map((id, index) => ({ count: id, id: index }))
-    .filter((item) => Boolean(item.count))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 3)
-    .map((item) => item.id)
-    .reduce((prev, curr) => curr * prev);
+  result = common.mult(
+    [...crateIdMap]
+      .sort(([, countA], [, countB]) => countB - countA)
+      .slice(0, 3)
+      .map(([id]) => Number(id)),
+  );
 
   return result;
 }
 
 function solvePuzzlePart2(puzzleInput) {
   let result = 0;
-  const crateIdList = [];
+  const crateIdMap = new Map();
 
   for (let crateId of common.getInputLines(puzzleInput)) {
-    crateId = Number(crateId);
-    if (!crateIdList[crateId]) {
-      crateIdList[crateId] = 0;
-    }
-    crateIdList[crateId] += 1;
+    crateIdMap.set(crateId, (crateIdMap.get(crateId) ?? 0) + 1);
   }
 
-  result = crateIdList
-    .map((id, index) => ({ count: id, id: index }))
-    .filter((item) => Boolean(item.count))
-    .sort((a, b) => a.count - b.count)
-    .slice(0, 3)
-    .map((item) => item.id)
-    .reduce((prev, curr) => curr * prev);
+  result = common.mult(
+    [...crateIdMap]
+      .sort(([, countA], [, countB]) => countA - countB)
+      .slice(0, 3)
+      .map(([id]) => Number(id)),
+  );
 
   return result;
 }
