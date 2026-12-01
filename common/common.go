@@ -15,7 +15,7 @@ type StringOrStringArray interface {
 }
 
 var (
-	puzzleInput     = "puzzleInput.txt"
+	puzzleInput     = "puzzleinput.txt"
 	defaultTestMode = false
 	puzzleTestInput = "puzzle-test.txt"
 	Truthy          = true
