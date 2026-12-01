@@ -47,9 +47,10 @@ function main() {
     const dayFolder = `day${currentDay.toString().padStart(2, '0')}`;
     const yearFolder = currentYear.toString();
     const jsFile = `day${currentDay}.js`;
-    const filePath = path.join('..', '..', yearFolder, dayFolder, jsFile);
-    const dir = path.join('..', '..', yearFolder, dayFolder);
+    const filePath = path.join(__dirname, '..', '..', yearFolder, dayFolder, jsFile);
+    const dir = path.join(__dirname, '..', '..', yearFolder, dayFolder);
 
+    console.log(process.cwd())
     // Check if the file exists
     if (!fs.existsSync(filePath)) {
         console.error(`Error: JavaScript file does not exist at ${filePath}`);
