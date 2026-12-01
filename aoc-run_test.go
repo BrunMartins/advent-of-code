@@ -12,7 +12,7 @@ import (
 // The script's "today" in tests, provided by a fake date command.
 const fakeTodayYear, fakeTodayDay = 2026, 20
 
-// runAOCScript copies run-aoc.sh into a fresh temp folder (so it only sees the
+// runAOCScript copies aoc-run.sh into a fresh temp folder (so it only sees the
 // solutions a test sets up) and returns a function that runs it there, with a
 // fake date command on PATH so that "today" is fixed.
 func runAOCScript(t *testing.T) (dir string, run func(args ...string) (string, int)) {
@@ -22,11 +22,11 @@ func runAOCScript(t *testing.T) (dir string, run func(args ...string) (string, i
 	}
 
 	dir = t.TempDir()
-	script, err := os.ReadFile("run-aoc.sh")
+	script, err := os.ReadFile("aoc-run.sh")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "run-aoc.sh"), script, 0755); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "aoc-run.sh"), script, 0755); err != nil {
 		t.Fatal(err)
 	}
 
@@ -44,7 +44,7 @@ func runAOCScript(t *testing.T) (dir string, run func(args ...string) (string, i
 
 	return dir, func(args ...string) (string, int) {
 		t.Helper()
-		cmd := exec.Command("bash", append([]string{"./run-aoc.sh"}, args...)...)
+		cmd := exec.Command("bash", append([]string{"./aoc-run.sh"}, args...)...)
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "PATH="+path)
 		out, err := cmd.CombinedOutput()
