@@ -14,6 +14,7 @@ show_usage() {
     echo ""
     echo "Examples:"
     echo "  $0 --day 1 --year 2024 --lang go"
+    echo "  $0 --day 1 --year 2024 --lang go,js"
     echo "  $0 -d 5 -y 2025 -l js"
     echo "  $0 --day 3                    # Auto-detect language for current year"
     echo "  $0                            # Run current day with auto-detect"
@@ -24,7 +25,7 @@ show_usage() {
 # Default values
 DAY=0
 YEAR=0
-LANG=""
+SOLUTION_LANG=""
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
@@ -38,7 +39,7 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -l|--lang)
-            LANG="$2"
+            SOLUTION_LANG="$2"
             shift 2
             ;;
         -h|--help)
@@ -137,28 +138,39 @@ run_js() {
 }
 
 # Auto-detect language if not specified
-if [ -z "$LANG" ]; then
-    if [ -f "$GO_PATH" ]; then
-        LANG="go"
-    elif [ -f "$JS_PATH" ]; then
-        LANG="js"
-    else
-        echo "Error: No solution files found at $DIR_PATH"
-        echo "Looking for: $GO_FILE or $JS_FILE"
-        exit 1
-    fi
+if [ -z "$SOLUTION_LANG" ]; then
+  GO_LINES=$(wc -l < "$GO_PATH" 2>/dev/null | tr -d ' ')
+  JS_LINES=$(wc -l < "$JS_PATH" 2>/dev/null | tr -d ' ')
+  
+  if [[ $GO_LINES -gt 50 ]]; then
+    SOLUTION_LANG="${SOLUTION_LANG}${SOLUTION_LANG:+,}go"
+  fi
+
+  if [[ $JS_LINES -gt 50 ]]; then
+    SOLUTION_LANG="${SOLUTION_LANG}${SOLUTION_LANG:+,}js"
+  fi
+
+  if [ -z "$SOLUTION_LANG" ]; then
+    echo "Error: No solution files found at $DIR_PATH"
+    echo "Looking for: $GO_FILE or $JS_FILE"
+    exit 1
+  fi
 fi
 
 # Normalize language parameter
-case "${LANG,,}" in  # Convert to lowercase
-    go|golang)
-        run_go
-        ;;
-    js|javascript|node)
-        run_js
-        ;;
-    *)
-        echo "Error: Unsupported language '$LANG'. Use 'go' or 'js'"
-        exit 1
-        ;;
-esac
+SOLUTION_LANG=$(echo "$SOLUTION_LANG" | tr '[:upper:]' '[:lower:]') # Convert to lowercase
+IFS=, read -ra SOLUTION_LANGS <<< "$SOLUTION_LANG"
+for l in "${SOLUTION_LANGS[@]}"; do
+  case $l in  
+      go|golang)
+          run_go
+          ;;
+      js|javascript|node)
+          run_js
+          ;;
+      *)
+          echo "Error: Unsupported language '$SOLUTION_LANG'. Use 'go' or 'js'"
+          exit 1
+          ;;
+  esac
+done

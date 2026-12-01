@@ -1,16 +1,12 @@
 // Day 1
 const common = require("../../common");
 
-function getInputLines(puzzleInput) {
-  return puzzleInput.split("\n");
-}
-
 function solvePuzzlePart1(puzzleInput) {
   let result = 0;
   const crateIdList = [];
 
   // console.log(getInputLines(puzzleInput))
-  for (let crateId of getInputLines(puzzleInput)) {
+  for (let crateId of common.getInputLines(puzzleInput)) {
     crateId = Number(crateId);
     if (!crateIdList[crateId]) {
       crateIdList[crateId] = 0;
@@ -18,15 +14,13 @@ function solvePuzzlePart1(puzzleInput) {
     crateIdList[crateId] += 1;
   }
 
-  console.log(
-    crateIdList
-      .map((id, index) => ({ count: id, id: index }))
-      .filter((item) => Boolean(item.count))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 3)
-      .map((item) => item.id)
-      .reduce((prev, curr) => curr * prev),
-  );
+  result = crateIdList
+    .map((id, index) => ({ count: id, id: index }))
+    .filter((item) => Boolean(item.count))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3)
+    .map((item) => item.id)
+    .reduce((prev, curr) => curr * prev);
 
   return result;
 }
@@ -35,8 +29,7 @@ function solvePuzzlePart2(puzzleInput) {
   let result = 0;
   const crateIdList = [];
 
-  // console.log(getInputLines(puzzleInput))
-  for (let crateId of getInputLines(puzzleInput)) {
+  for (let crateId of common.getInputLines(puzzleInput)) {
     crateId = Number(crateId);
     if (!crateIdList[crateId]) {
       crateIdList[crateId] = 0;
@@ -44,15 +37,13 @@ function solvePuzzlePart2(puzzleInput) {
     crateIdList[crateId] += 1;
   }
 
-  console.log(
-    crateIdList
-      .map((id, index) => ({ count: id, id: index }))
-      .filter((item) => Boolean(item.count))
-      .sort((a, b) => a.count - b.count)
-      .slice(0, 3)
-      .map((item) => item.id)
-      .reduce((prev, curr) => curr * prev),
-  );
+  result = crateIdList
+    .map((id, index) => ({ count: id, id: index }))
+    .filter((item) => Boolean(item.count))
+    .sort((a, b) => a.count - b.count)
+    .slice(0, 3)
+    .map((item) => item.id)
+    .reduce((prev, curr) => curr * prev);
 
   return result;
 }
