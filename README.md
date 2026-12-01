@@ -4,7 +4,7 @@
 
 ## 📊 Overall Progress
 
-> **🌟 2/160 🌟** (1% complete)
+> **🌟 43/176 🌟** (24% complete)
 
 ## 📅 Editions
 
@@ -20,22 +20,22 @@
 
 ## 2015
 
-> 🌟 0/50 🌟 (0%)
+> 🌟 23/50 🌟 (46%)
 
 | Day | Status | Language |
 | --- | :---: | --- |
-| Day 1 | ☆☆ | go (template) |
-| Day 2 | ☆☆ | go |
-| Day 3 | ☆☆ | go |
-| Day 4 | ☆☆ | go |
-| Day 5 | ☆☆ | go |
-| Day 6 | ☆☆ | go |
-| Day 7 | ☆☆ | go |
-| Day 8 | ☆☆ | go |
-| Day 9 | ☆☆ | go |
-| Day 10 | ☆☆ | go |
-| Day 11 | ☆☆ | go |
-| Day 12 | ☆☆ | go |
+| Day 1: Not Quite Lisp | ★★ | js |
+| Day 2: I Was Told There Would Be No Math | ★★ | go, js |
+| Day 3: Perfectly Spherical Houses in a Vacuum | ★★ | go, js |
+| Day 4: The Ideal Stocking Stuffer | ★★ | go, js |
+| Day 5: Doesn&apos;t He Have Intern-Elves For This? | ★★ | go, js |
+| Day 6: Probably a Fire Hazard | ★★ | go, js |
+| Day 7: Some Assembly Required | ★★ | go, js |
+| Day 8: Matchsticks | ★★ | go, js |
+| Day 9: All in a Single Night | ★★ | go, js |
+| Day 10: Elves Look, Elves Say | ★★ | go, js |
+| Day 11: Corporate Policy | ★★ | go, js |
+| Day 12: JSAbacusFramework.io | ★☆ | go, js |
 | Day 13 | ☆☆ | go (template) |
 | Day 14 | ☆☆ | go (template) |
 | Day 15 | ☆☆ | go (template) |
@@ -56,18 +56,18 @@
 
 | Day | Status | Language |
 | --- | :---: | --- |
-| Day 1 | ☆☆ | go (template) |
-| Day 2 | ☆☆ | go (template) |
-| Day 3 | ☆☆ | go (template) |
-| Day 4 | ☆☆ | go (template) |
-| Day 5 | ☆☆ | go (template) |
-| Day 6 | ☆☆ | go (template) |
-| Day 7 | ☆☆ | go (template) |
-| Day 8 | ☆☆ | go (template) |
-| Day 9 | ☆☆ | go (template) |
-| Day 10 | ☆☆ | go (template) |
-| Day 11 | ☆☆ | go (template) |
-| Day 12 | ☆☆ | go (template) |
+| Day 1: No Time for a Taxicab | ☆☆ | js |
+| Day 2: Bathroom Security | ☆☆ | js |
+| Day 3: Squares With Three Sides | ☆☆ | js |
+| Day 4: Security Through Obscurity | ☆☆ | js |
+| Day 5: How About a Nice Game of Chess? | ☆☆ | js |
+| Day 6: Signals and Noise | ☆☆ | js |
+| Day 7: Internet Protocol Version 7 | ☆☆ | js |
+| Day 8: Two-Factor Authentication | ☆☆ | js |
+| Day 9: Explosives in Cyberspace | ☆☆ | js |
+| Day 10: Balance Bots | ☆☆ | js |
+| Day 11: Radioisotope Thermoelectric Generators | ☆☆ | js |
+| Day 12: Leonardo&apos;s Monorail | ☆☆ | js |
 | Day 13 | ☆☆ | go (template) |
 | Day 14 | ☆☆ | go (template) |
 | Day 15 | ☆☆ | go (template) |
@@ -84,22 +84,22 @@
 
 ## 2024
 
-> 🌟 0/50 🌟 (0%)
+> 🌟 7/50 🌟 (14%)
 
 | Day | Status | Language |
 | --- | :---: | --- |
-| Day 1 | ☆☆ | go |
-| Day 2 | ☆☆ | go |
-| Day 3 | ☆☆ | go |
-| Day 4 | ☆☆ | go |
-| Day 5 | ☆☆ | go (template) |
-| Day 6 | ☆☆ | go (template) |
-| Day 7 | ☆☆ | go (template) |
-| Day 8 | ☆☆ | go (template) |
-| Day 9 | ☆☆ | go (template) |
-| Day 10 | ☆☆ | go |
-| Day 11 | ☆☆ | go (template) |
-| Day 12 | ☆☆ | go (template) |
+| Day 1: Historian Hysteria | ★★ | go, js |
+| Day 2: Red-Nosed Reports | ★★ | go, js |
+| Day 3: Mull It Over | ★★ | go, js |
+| Day 4: Ceres Search | ★☆ | go, js |
+| Day 5: Print Queue | ☆☆ | js |
+| Day 6: Guard Gallivant | ☆☆ | js |
+| Day 7: Bridge Repair | ☆☆ | js |
+| Day 8: Resonant Collinearity | ☆☆ | js |
+| Day 9: Disk Fragmenter | ☆☆ | js |
+| Day 10: Hoof It | ☆☆ | go, js |
+| Day 11: Plutonian Pebbles | ☆☆ | js |
+| Day 12: Garden Groups | ☆☆ | js |
 | Day 13 | ☆☆ | go (template) |
 | Day 14 | ☆☆ | go (template) |
 | Day 15 | ☆☆ | go (template) |
@@ -116,14 +116,22 @@
 
 ## 2025
 
-> 🌟 0/8 🌟 (0%)
+> 🌟 11/24 🌟 (45%)
 
 | Day | Status | Language |
 | --- | :---: | --- |
-| Day 1 | ☆☆ | js |
-| Day 2 | ☆☆ | js |
-| Day 3 | ☆☆ | js |
-| Day 4 | ☆☆ | js |
+| Day 1: Secret Entrance | ★★ | js |
+| Day 2: Gift Shop | ★★ | js |
+| Day 3: Lobby | ★★ | js |
+| Day 4: Printing Department | ★★ | js |
+| Day 5: Cafeteria | ★★ | js |
+| Day 6: Trash Compactor | ★☆ | js |
+| Day 7: Laboratories | ☆☆ | js |
+| Day 8: Playground | ☆☆ | js |
+| Day 9: Movie Theater | ☆☆ | js |
+| Day 10: Factory | ☆☆ | js |
+| Day 11: Reactor | ☆☆ | js |
+| Day 12: Christmas Tree Farm | ☆☆ | js |
 
 ## 2026
 
@@ -142,4 +150,4 @@
 ## 👥 Other People Doing Advent of Code
 
 ---
-*README generated on December 01, 2026 at 17:53*
+*README generated on December 01, 2026 at 17:57*
