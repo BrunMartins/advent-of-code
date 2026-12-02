@@ -5,14 +5,57 @@
 
 set -euo pipefail
 
+show_usage() {
+    echo "Usage: $0 [OPTIONS] [TARGET_DIR]"
+    echo ""
+    echo "Scans the YYYY/dayNN folders in the current directory and writes"
+    echo "README.md with your progress to TARGET_DIR (default: current directory)."
+    echo ""
+    echo "Options:"
+    echo "  -q, --quiet           Only print errors"
+    echo "  -h, --help            Show this help message"
+}
+
+QUIET=false
+TARGET_DIR=""
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -q|--quiet)
+            QUIET=true
+            shift
+            ;;
+        -h|--help)
+            show_usage
+            exit 0
+            ;;
+        -*)
+            echo "Unknown option: $1" >&2
+            show_usage >&2
+            exit 1
+            ;;
+        *)
+            TARGET_DIR="$1"
+            shift
+            ;;
+    esac
+done
+
+# Progress output, hidden with --quiet
+log() {
+    if [[ $QUIET == false ]]; then
+        echo "$@"
+    fi
+}
+
 # Get the target directory (default to current directory if not provided)
-TARGET_DIR=${1:-$(pwd)}
+TARGET_DIR=${TARGET_DIR:-$(pwd)}
 if [[ ! -d "$TARGET_DIR" ]]; then
   echo "Error: Directory '$TARGET_DIR' does not exist" >&2
   exit 1
 fi
 
-echo "Generating README for: $TARGET_DIR"
+log "Generating README for: $TARGET_DIR"
 
 EDITIONS="" 
 YEARS=""
@@ -23,13 +66,13 @@ for year in $(find . -maxdepth 1 -type d -regextype posix-extended -regex './[0-
   days=$(find "./$year" -maxdepth 1 -type d -regextype posix-extended -regex ".*/day[0-9]{2}" | sed "s|^\./$year/||" | sort -V)
   
   day_count=$(echo "$days" | wc -w)
-  echo "  Found $day_count days in $year"
+  log "  Found $day_count days in $year"
   
   YEAR_TOTAL_STARS=$((2 * day_count))
   YEAR_COMPLETED_STARS=0
 
   TOTAL_STARS=$((TOTAL_STARS + YEAR_TOTAL_STARS))
-  echo "  Year total stars: $YEAR_TOTAL_STARS, Running total: $TOTAL_STARS"
+  log "  Year total stars: $YEAR_TOTAL_STARS, Running total: $TOTAL_STARS"
 
   EDITIONS="${EDITIONS}
   - [$year](#$year)"
@@ -118,14 +161,14 @@ for year in $(find . -maxdepth 1 -type d -regextype posix-extended -regex './[0-
 $DAY_RESULTS"
 done
 
-echo "Final totals: $TOTAL_COMPLETED_STARS/$TOTAL_STARS stars"
+log "Final totals: $TOTAL_COMPLETED_STARS/$TOTAL_STARS stars"
 
 # Calculate overall completion
 if [[ $TOTAL_STARS -gt 0 ]]; then
   OVERALL_PERCENTAGE=$((TOTAL_COMPLETED_STARS * 100 / TOTAL_STARS))
 else
   OVERALL_PERCENTAGE=0
-  echo "Warning: No stars found, setting percentage to 0"
+  log "Warning: No stars found, setting percentage to 0"
 fi
 
 GENERATION_DATE=$(date '+%B %d, %Y at %H:%M')
@@ -159,8 +202,8 @@ $YEARS
 EOF
 
 # Inform the user with statistics
-echo "✅ README.md generated successfully!"
-echo "📊 Statistics:"
-echo "   - Total Stars: $TOTAL_COMPLETED_STARS/$TOTAL_STARS ($OVERALL_PERCENTAGE%)"
-echo "   - Years Processed: $(echo "$EDITIONS" | grep -c '\- \[')"
-echo "   - Output: $TARGET_DIR/README.md"
+log "✅ README.md generated successfully!"
+log "📊 Statistics:"
+log "   - Total Stars: $TOTAL_COMPLETED_STARS/$TOTAL_STARS ($OVERALL_PERCENTAGE%)"
+log "   - Years Processed: $(echo "$EDITIONS" | grep -c '\- \[')"
+log "   - Output: $TARGET_DIR/README.md"

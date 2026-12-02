@@ -69,7 +69,7 @@ function solvePuzzlePart2(puzzleInput) {
 function main() {
   const start = Date.now();
 
-  const puzzleInput = readPuzzleInput();
+  const puzzleInput = readPuzzleInput(null, __dirname);
   console.log("Puzzle input loaded");
 
   const puzzleSolution1 = solvePuzzlePart1(puzzleInput);

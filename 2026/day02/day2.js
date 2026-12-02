@@ -40,8 +40,6 @@ function solvePuzzlePart2(puzzleInput) {
     return aPos - bPos;
   });
 
-  console.log(sortedPuzzleInput);
-
   return solve(sortedPuzzleInput.join(""));
 }
 
@@ -55,7 +53,7 @@ function processPuzzle(puzzleInput) {
 function main() {
   const start = Date.now();
 
-  const puzzleInput = common.readPuzzleInput(false, __dirname);
+  const puzzleInput = common.readPuzzleInput(null, __dirname);
   console.log("Puzzle input loaded");
 
   const { part1, part2 } = processPuzzle(puzzleInput);

@@ -7,7 +7,15 @@ How to use the scripts in this repo to set up, solve and track Advent of Code pu
 
 - Go (see `go.mod`)
 - Node.js, for JavaScript solutions and the JS tests
-- Bash, for `aoc-run.sh` and `aoc-readme.sh`
+- Bash, for `aoc-run.sh`, `aoc-readme.sh` and the git hook
+- Git 2.30 or newer, for the git hook
+
+## One-time setup
+
+```bash
+git config core.hooksPath .githooks   # enable the pre-commit hook (see "Git hook" below)
+echo "your-session-cookie" > .AOC_TOKEN  # see "Session token" below
+```
 
 ## Daily workflow
 
@@ -15,10 +23,12 @@ Run everything from the repo root.
 
 ```bash
 go run santas-elf.go     # 1. Set up today's puzzle folder and download the input
-# 2. Solve it in YYYY/dayNN/dayN.go or dayN.js
-./aoc-run.sh             # 3. Run the solution
-go run santas-elf.go     # 4. After submitting, run again to update your star count
-./aoc-readme.sh          # 5. Regenerate README.md with your progress
+# 2. Paste the puzzle's example into YYYY/dayNN/puzzle-test.txt
+# 3. Solve it in YYYY/dayNN/dayN.go or dayN.js
+./aoc-run.sh             # 4. Run on the example until you get the expected answer
+./aoc-run.sh -r          # 5. Run on your real input and submit the answer
+go run santas-elf.go     # 6. Run again to update your star count
+git commit               # 7. The git hook updates README.md with your progress
 ```
 
 ## Session token
@@ -49,7 +59,7 @@ Each puzzle lives in `YYYY/dayNN/`, for example `2026/day05/`:
 | --- | --- | --- |
 | `dayN.go`, `dayN.js` | `santas-elf` (only if missing) | Your solutions, started from a template |
 | `puzzleinput.txt` | `santas-elf` (overwritten each run) | Your puzzle input |
-| `puzzle-test.txt` | you | The example input from the puzzle text |
+| `puzzle-test.txt` | you | The example input from the puzzle text. `aoc-run.sh` uses it by default |
 | `puzzleName` | `santas-elf` (overwritten each run) | Puzzle title, used in the README |
 | `completed` | `santas-elf` (overwritten each run) | Stars earned (`0`, `1` or `2`), used in the README |
 
@@ -99,13 +109,19 @@ With no `--day`, it uses today's date. If today is past the last puzzle of the y
 | `-d`, `--day <day>` | Puzzle day. Defaults to today |
 | `-y`, `--year <year>` | Puzzle year. Defaults to the current year |
 | `-l`, `--lang <lang>` | `go`, `js`, or both as `go,js`. Defaults to auto-detect |
+| `-r`, `--real` | Run on your real input (`puzzleinput.txt`) instead of the example |
 | `-h`, `--help` | Show help |
 
 ```bash
-./aoc-run.sh                       # today, auto-detect language
+./aoc-run.sh                       # today on the example input, auto-detect language
+./aoc-run.sh -r                    # today on your real input
 ./aoc-run.sh -d 5 -y 2024 -l go    # day 5 of 2024 in Go
 ./aoc-run.sh -d 5 -y 2024 -l go,js # run both and compare
 ```
+
+By default, solutions run on the example input in `puzzle-test.txt`. With `-r` they run on `puzzleinput.txt`.
+The script tells the solutions which one to read through the `TEST_MODE` environment variable (`true` or `false`), which the common libraries pick up (see "Test mode" below).
+If `puzzle-test.txt` is missing or empty, the default run stops with an error instead of quietly using the real input.
 
 Auto-detect runs every solution file longer than 50 lines, Go first. Shorter files are treated as untouched templates and skipped.
 The script prints the total run time after each solution.
@@ -113,56 +129,81 @@ The script prints the total run time after each solution.
 ## `aoc-readme.sh`: regenerate the README
 
 ```bash
-./aoc-readme.sh
+./aoc-readme.sh [-q|--quiet]
 ```
 
 Scans every `YYYY/dayNN` folder and rewrites `README.md` with stars per year and the languages used for each day.
-Run it from the repo root.
+Run it from the repo root. `--quiet` hides the progress output and only prints errors.
+You rarely need to run it yourself, because the git hook does it on every commit.
 
 A language counts as solved when its file is longer than the template: more than 50 lines for Go, or more than 40 for JS. Otherwise the README marks it as `(template)`.
+
+## Git hook
+
+`.githooks/pre-commit` regenerates `README.md` before every commit:
+
+- If your progress changed (stars, puzzle names or languages), it adds `README.md` to the commit.
+- If only the "README generated on" timestamp changed, it leaves `README.md` as it was, so commits that don't change progress don't touch it.
+- If `aoc-readme.sh` fails, the commit is aborted.
+
+Git doesn't enable hooks from the repo on its own, so run `git config core.hooksPath .githooks` once per clone.
+To skip the hook for one commit, use `git commit --no-verify`.
 
 ## Shared libraries
 
 Solutions import helpers from `common/`.
+
+### Test mode
+
+Both libraries choose between `puzzleinput.txt` and `puzzle-test.txt` from the `TEST_MODE` environment variable.
+`true` or `1` means the example input. Anything else, or unset, means your real input.
+`aoc-run.sh` sets it for you, so solutions don't choose the input themselves:
+
+| | Follow `TEST_MODE` | Always the real input | Always the example |
+| --- | --- | --- | --- |
+| Go | `OpenPuzzleInput(nil)` | `OpenPuzzleInput(&common.Falsy)` | `OpenPuzzleInput(&common.Truthy)` |
+| JS | `readPuzzleInput(null, __dirname)` | `readPuzzleInput(false, __dirname)` | `readPuzzleInput(true, __dirname)` |
+
+The templates and all existing solutions use the first column. `IsTestMode()` (Go) and `isTestMode()` (JS) return the current mode.
+Running a solution directly, without `aoc-run.sh`, leaves `TEST_MODE` unset, so it reads your real input.
 
 ### Go: `common/common.go`
 
 ```go
 import "advent-of-code/common"
 
-input, err := common.OpenPuzzleInput(nil)             // puzzleinput.txt
-input, err := common.OpenPuzzleInput(&common.Truthy)  // puzzle-test.txt
+input, err := common.OpenPuzzleInput(nil) // follows TEST_MODE
 ```
 
 `OpenPuzzleInput` finds the file next to the source file that calls it, so it works from any working directory.
 
-Other helpers: `GetInputLineScanner`, `GetWholeInputContent`, `SplitString`, `ArrayAtoI`, `Min`, `ReverseString`, `StringToStringArray`, `StringArrayContains`.
+Other helpers: `IsTestMode`, `GetInputLineScanner`, `GetWholeInputContent`, `SplitString`, `ArrayAtoI`, `Min`, `ReverseString`, `StringToStringArray`, `StringArrayContains`.
 
 ### JavaScript: `common/index.js`
 
 ```js
 const common = require("../../common");
 
-const input = common.readPuzzleInput(false, __dirname); // puzzleinput.txt
-const test  = common.readPuzzleInput(true, __dirname);  // puzzle-test.txt
+const input = common.readPuzzleInput(null, __dirname); // follows TEST_MODE
 const lines = common.getInputLines(input);
 ```
 
 Always pass `__dirname`. Without it, the file is looked up in the current working directory.
 The input is trimmed, and `getInputLines` drops empty lines.
 
-Other helpers: `getWholeInputContent`, `splitString`, `arrayAtoI`, `parseNumbers`, `sum`, `createGrid`, `min`, `max`, `reverseString`, `stringToStringArray`, `stringArrayContains`, `measureTime`, and the interactive `askQuestion`, `createReadlineInterface` and `clearConsole`.
+Other helpers: `isTestMode`, `getWholeInputContent`, `splitString`, `arrayAtoI`, `parseNumbers`, `sum`, `mult`, `createGrid`, `min`, `max`, `reverseString`, `stringToStringArray`, `stringArrayContains`, `measureTime`, and the interactive `askQuestion`, `createReadlineInterface` and `clearConsole`.
 
 ## Tests
 
 ```bash
-go test . ./common      # santas-elf, aoc-run.sh and the Go common library
+go test . ./common      # santas-elf, aoc-run.sh, aoc-readme.sh, the git hook and the Go common library
 node --test common/     # the JS common library
 ```
 
 - The tests never contact adventofcode.com. A local fake server stands in for it.
 - The `aoc-run.sh` tests fix "today" to Dec 20, 2026, using a fake `date` command.
 - The tests that run solutions are skipped if `go` or `node` is not installed.
+- The git hook tests make commits in a throwaway repo, never in this one.
 - The Go common tests briefly create `puzzleinput.txt` and `puzzle-test.txt` in `common/`. If either file already exists there, those tests are skipped so your file isn't overwritten.
 
 ## Older runners: `cmd/`

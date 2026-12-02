@@ -19,11 +19,40 @@ function runNode(code, input = "") {
   );
 }
 
+// Run fn with TEST_MODE set to value (undefined unsets it), then restore it.
+function withTestMode(value, fn) {
+  const original = process.env.TEST_MODE;
+  if (value === undefined) delete process.env.TEST_MODE;
+  else process.env.TEST_MODE = value;
+  try {
+    return fn();
+  } finally {
+    if (original === undefined) delete process.env.TEST_MODE;
+    else process.env.TEST_MODE = original;
+  }
+}
+
+describe("isTestMode", () => {
+  const cases = { true: true, TRUE: true, " 1 ": true, false: false, 0: false, yes: false, "": false };
+  for (const [value, want] of Object.entries(cases)) {
+    test(`TEST_MODE=${JSON.stringify(value)} is ${want}`, () => {
+      withTestMode(value, () => assert.equal(common.isTestMode(), want));
+    });
+  }
+
+  test("unset is false", () => {
+    withTestMode(undefined, () => assert.equal(common.isTestMode(), false));
+  });
+});
+
 describe("readPuzzleInput", () => {
   let dir;
   let originalLog;
+  let originalTestMode;
 
   beforeEach(() => {
+    originalTestMode = process.env.TEST_MODE;
+    delete process.env.TEST_MODE; // null testMode follows it, so start with it off
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "aoc-common-"));
     fs.writeFileSync(path.join(dir, common.PUZZLE_INPUT), "real input\n\n");
     fs.writeFileSync(path.join(dir, common.PUZZLE_TEST_INPUT), "  test input\n");
@@ -32,6 +61,8 @@ describe("readPuzzleInput", () => {
   });
 
   afterEach(() => {
+    if (originalTestMode === undefined) delete process.env.TEST_MODE;
+    else process.env.TEST_MODE = originalTestMode;
     console.log = originalLog;
     fs.rmSync(dir, { recursive: true, force: true });
   });
@@ -42,6 +73,27 @@ describe("readPuzzleInput", () => {
 
   test("reads the test input in test mode", () => {
     assert.equal(common.readPuzzleInput(true, dir), "test input");
+  });
+
+  test("null follows TEST_MODE", () => {
+    withTestMode("true", () => assert.equal(common.readPuzzleInput(null, dir), "test input"));
+    withTestMode("false", () => assert.equal(common.readPuzzleInput(null, dir), "real input"));
+    withTestMode(undefined, () => assert.equal(common.readPuzzleInput(null, dir), "real input"));
+  });
+
+  test("an explicit value overrides TEST_MODE", () => {
+    withTestMode("true", () => assert.equal(common.readPuzzleInput(false, dir), "real input"));
+    withTestMode("false", () => assert.equal(common.readPuzzleInput(true, dir), "test input"));
+  });
+
+  test("getInputLines without input follows TEST_MODE", () => {
+    const cwd = process.cwd();
+    process.chdir(dir);
+    try {
+      withTestMode("true", () => assert.deepEqual(common.getInputLines(), ["test input"]));
+    } finally {
+      process.chdir(cwd);
+    }
   });
 
   test("defaults to the current working directory", () => {
@@ -141,7 +193,7 @@ describe("array and math helpers", () => {
   });
 
   test("sum absolute", () => {
-    assert.equal(common.sum([1, 2, -3, 10], true), 13);
+    assert.equal(common.sum([1, 2, -3, 10], true), 16);
   })
 
   test("createGrid", () => {

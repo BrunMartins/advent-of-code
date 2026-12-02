@@ -13,12 +13,23 @@ const PUZZLE_TEST_INPUT = "puzzle-test.txt";
 const DEFAULT_TEST_MODE = false;
 
 /**
+ * Whether the TEST_MODE environment variable asks for the example input.
+ * aoc-run.sh sets it to true by default and to false with --real.
+ * @returns {boolean}
+ */
+function isTestMode() {
+  const value = (process.env.TEST_MODE ?? "").trim().toLowerCase();
+  return value === "true" || value === "1";
+}
+
+/**
  * Read puzzle input file and return as string
- * @param {boolean} testMode - Whether to read test input or regular input
+ * @param {boolean|null} testMode - true for puzzle-test.txt, false for puzzleinput.txt, null to follow TEST_MODE
  * @param {string} callerDir - Directory of the calling script (use __dirname from caller)
  * @returns {string} - The puzzle input content
  */
-function readPuzzleInput(testMode = DEFAULT_TEST_MODE, callerDir = null) {
+function readPuzzleInput(testMode = null, callerDir = null) {
+  testMode = testMode ?? isTestMode();
   const filename = testMode ? PUZZLE_TEST_INPUT : PUZZLE_INPUT;
   // Use caller's __dirname if provided, otherwise try current working directory
   const baseDir = callerDir || process.cwd();
@@ -36,10 +47,10 @@ function readPuzzleInput(testMode = DEFAULT_TEST_MODE, callerDir = null) {
 /**
  * Read puzzle input and return as array of lines
  * @param {string|null} puzzleInput - The puzzle input string, or null to read from file
- * @param {boolean} testMode - Whether to read test input or regular input
+ * @param {boolean|null} testMode - true for puzzle-test.txt, false for puzzleinput.txt, null to follow TEST_MODE
  * @returns {string[]} - Array of input lines
  */
-function getInputLines(puzzleInput = null, testMode = DEFAULT_TEST_MODE) {
+function getInputLines(puzzleInput = null, testMode = null) {
   const input = puzzleInput ?? readPuzzleInput(testMode);
   return input.split("\n").filter((line) => line.length > 0);
 }
@@ -47,12 +58,12 @@ function getInputLines(puzzleInput = null, testMode = DEFAULT_TEST_MODE) {
 /**
  * Read puzzle input and return as single string (no line breaks)
  * @param {string|null} puzzleInput - The puzzle input string, or null to read from file
- * @param {boolean} testMode - Whether to read test input or regular input
+ * @param {boolean|null} testMode - true for puzzle-test.txt, false for puzzleinput.txt, null to follow TEST_MODE
  * @returns {string} - Whole input content without line breaks
  */
 function getWholeInputContent(
   puzzleInput = null,
-  testMode = DEFAULT_TEST_MODE,
+  testMode = null,
 ) {
   const input = puzzleInput ?? readPuzzleInput(testMode);
   return input.replace(/\n/g, "");
@@ -229,6 +240,7 @@ function askQuestion(question) {
 
 module.exports = {
   // File I/O
+  isTestMode,
   readPuzzleInput,
   getInputLines,
   getWholeInputContent,

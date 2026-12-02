@@ -50,6 +50,7 @@ func readAll(t *testing.T, f *os.File) string {
 }
 
 func TestOpenPuzzleInput(t *testing.T) {
+	t.Setenv("TEST_MODE", "") // nil follows TEST_MODE, so make sure it's off
 	writeNextToCaller(t, "puzzleinput.txt", "real input")
 	writeNextToCaller(t, "puzzle-test.txt", "test input")
 
@@ -178,5 +179,51 @@ func TestStringArrayContains(t *testing.T) {
 	}
 	if StringArrayContains(nil, "a") {
 		t.Error("nil slice should not contain anything")
+	}
+}
+
+func TestIsTestMode(t *testing.T) {
+	tests := map[string]bool{"true": true, "TRUE": true, " 1 ": true, "false": false, "0": false, "yes": false, "": false}
+	for value, want := range tests {
+		t.Setenv("TEST_MODE", value)
+		if got := IsTestMode(); got != want {
+			t.Errorf("TEST_MODE=%q: IsTestMode() = %v, want %v", value, got, want)
+		}
+	}
+
+	t.Setenv("TEST_MODE", "")
+	os.Unsetenv("TEST_MODE")
+	if IsTestMode() {
+		t.Error("unset TEST_MODE should not be test mode")
+	}
+}
+
+func TestOpenPuzzleInputFollowsTestMode(t *testing.T) {
+	writeNextToCaller(t, "puzzleinput.txt", "real input")
+	writeNextToCaller(t, "puzzle-test.txt", "test input")
+
+	tests := []struct {
+		name     string
+		env      string
+		testMode *bool
+		want     string
+	}{
+		{"nil follows TEST_MODE=true", "true", nil, "test input"},
+		{"nil follows TEST_MODE=false", "false", nil, "real input"},
+		{"Falsy overrides TEST_MODE=true", "true", &Falsy, "real input"},
+		{"Truthy overrides TEST_MODE=false", "false", &Truthy, "test input"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("TEST_MODE", tt.env)
+			f, err := OpenPuzzleInput(tt.testMode)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer f.Close()
+			if got := readAll(t, f); got != tt.want {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
 	}
 }

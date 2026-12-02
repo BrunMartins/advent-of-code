@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"go/parser"
+	"go/token"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -375,5 +377,24 @@ func TestHandlePopulate(t *testing.T) {
 				t.Errorf("created %d day folders, want %d", len(entries), tt.wantDays)
 			}
 		})
+	}
+}
+
+func TestTemplates(t *testing.T) {
+	goSrc := fmt.Sprintf(goScriptInitialContent, 7)
+	if _, err := parser.ParseFile(token.NewFileSet(), "day7.go", goSrc, 0); err != nil {
+		t.Errorf("Go template does not parse: %v\n%s", err, goSrc)
+	}
+	for _, want := range []string{"//Day7\n", "common.OpenPuzzleInput(nil)", "common.IsTestMode()"} {
+		if !strings.Contains(goSrc, want) {
+			t.Errorf("Go template does not contain %q", want)
+		}
+	}
+
+	jsSrc := fmt.Sprintf(jsScriptInitialContent, 7)
+	for _, want := range []string{"// Day 7\n", "common.readPuzzleInput(null, __dirname)"} {
+		if !strings.Contains(jsSrc, want) {
+			t.Errorf("JS template does not contain %q", want)
+		}
 	}
 }

@@ -58,9 +58,27 @@ func createPathToPuzzleInput(file string) (*string, error) {
 	return &finalPath, nil
 }
 
+// IsTestMode reports whether the TEST_MODE environment variable asks for the
+// example input. aoc-run.sh sets it to true by default and to false with --real.
+func IsTestMode() bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("TEST_MODE"))) {
+	case "true", "1":
+		return true
+	}
+	return false
+}
+
+// OpenPuzzleInput opens puzzleinput.txt, or puzzle-test.txt in test mode, from
+// the folder of the calling source file. A nil testMode follows IsTestMode;
+// &Truthy or &Falsy override it.
 func OpenPuzzleInput(testMode *bool) (*os.File, error) {
+	useTest := IsTestMode()
+	if testMode != nil {
+		useTest = *testMode
+	}
+
 	name := puzzleInput
-	if testMode != nil && *testMode {
+	if useTest {
 		name = puzzleTestInput
 	}
 

@@ -10,7 +10,9 @@ show_usage() {
     echo "  -d, --day <day>       Puzzle day (1-25, or 1-12 from 2025)"
     echo "  -y, --year <year>     Puzzle year"
     echo "  -l, --lang <lang>     Language (go|js|javascript). If not specified, auto-detect"
-    echo "  -h, --help           Show this help message"
+    echo "  -r, --real            Run on your real input (puzzleinput.txt)."
+    echo "                        Without it, solutions run on the example input (puzzle-test.txt)"
+    echo "  -h, --help            Show this help message"
     echo ""
     echo "Examples:"
     echo "  $0 --day 1 --year 2024 --lang go"
@@ -18,14 +20,19 @@ show_usage() {
     echo "  $0 -d 5 -y 2025 -l js"
     echo "  $0 --day 3                    # Auto-detect language for current year"
     echo "  $0                            # Run current day with auto-detect"
+    echo "  $0 -d 3 -r                    # Run day 3 on your real input"
     echo ""
     echo "Auto-detection priority: Go > JavaScript"
+    echo ""
+    echo "Solutions are told which input to read through the TEST_MODE environment"
+    echo "variable (true by default, false with --real)."
 }
 
 # Default values
 DAY=0
 YEAR=0
 SOLUTION_LANG=""
+TEST_MODE=true
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
@@ -41,6 +48,10 @@ while [[ $# -gt 0 ]]; do
         -l|--lang)
             SOLUTION_LANG="$2"
             shift 2
+            ;;
+        -r|--real)
+            TEST_MODE=false
+            shift
             ;;
         -h|--help)
             show_usage
@@ -93,6 +104,25 @@ JS_FILE="day${DAY}.js"
 DIR_PATH="${YEAR_FOLDER}/${DAY_FOLDER}"
 GO_PATH="${DIR_PATH}/${GO_FILE}"
 JS_PATH="${DIR_PATH}/${JS_FILE}"
+TEST_INPUT_PATH="${DIR_PATH}/puzzle-test.txt"
+
+# Tell the solutions (through the common libraries) which input to read
+export TEST_MODE
+if [ "$TEST_MODE" = true ]; then
+    INPUT_DESCRIPTION="puzzle-test.txt (test mode)"
+else
+    INPUT_DESCRIPTION="puzzleinput.txt (real)"
+fi
+
+# In test mode, stop early if there is no example input to run on.
+# An empty file counts as missing, since it would silently give a wrong answer.
+check_test_input() {
+    if [ "$TEST_MODE" = true ] && [ ! -s "$TEST_INPUT_PATH" ]; then
+        echo "Error: No example input at $TEST_INPUT_PATH"
+        echo "Paste the example from the puzzle there, or use -r to run on your real input"
+        exit 1
+    fi
+}
 
 # Function to run Go solution
 # Runs in a subshell so the cd below doesn't affect the next language
@@ -102,8 +132,11 @@ run_go() (
         exit 1
     fi
     
+    check_test_input
+
     echo "Running Day $DAY, Year $YEAR (Go)"
     echo "File: $GO_PATH"
+    echo "Input: $INPUT_DESCRIPTION"
     echo "Directory: $DIR_PATH"
     echo "=================================================="
     
@@ -130,8 +163,11 @@ run_js() (
         exit 1
     fi
     
+    check_test_input
+
     echo "Running Day $DAY, Year $YEAR (JavaScript)"
     echo "File: $JS_PATH"
+    echo "Input: $INPUT_DESCRIPTION"
     echo "Directory: $DIR_PATH"
     echo "=================================================="
     

@@ -59,7 +59,8 @@ func runAOCScript(t *testing.T) (dir string, run func(args ...string) (string, i
 }
 
 // writeSolution creates <year>/dayNN/day<N>.<ext>, padded past the 50 lines
-// the script uses to auto-detect which languages have a real solution.
+// the script uses to auto-detect which languages have a real solution, plus a
+// puzzle-test.txt so the default test mode has an example input to run on.
 func writeSolution(t *testing.T, root string, year, day int, ext, code string, padded bool) {
 	t.Helper()
 	dir := filepath.Join(root, fmt.Sprint(year), fmt.Sprintf("day%02d", day))
@@ -72,6 +73,9 @@ func writeSolution(t *testing.T, root string, year, day int, ext, code string, p
 	if err := os.WriteFile(filepath.Join(dir, fmt.Sprintf("day%d.%s", day, ext)), []byte(code), 0644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(dir, "puzzle-test.txt"), []byte("example\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func requireTool(t *testing.T, name string) {
@@ -82,8 +86,9 @@ func requireTool(t *testing.T, name string) {
 }
 
 const (
-	goHello = "package main\n\nimport \"fmt\"\n\nfunc main() { fmt.Println(\"hello from go\") }\n"
-	jsHello = "console.log('hello from js');\n"
+	// Both print the TEST_MODE they were run with.
+	goHello = "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc main() { fmt.Println(\"hello from go, TEST_MODE=\" + os.Getenv(\"TEST_MODE\")) }\n"
+	jsHello = "console.log('hello from js, TEST_MODE=' + process.env.TEST_MODE);\n"
 )
 
 func TestRunAOCArguments(t *testing.T) {
@@ -203,4 +208,70 @@ func TestRunAOCAutoDetect(t *testing.T) {
 			t.Errorf("expected both solutions to run:\n%s", out)
 		}
 	})
+}
+
+func TestRunAOCTestMode(t *testing.T) {
+	requireTool(t, "go")
+	requireTool(t, "node")
+
+	tests := []struct {
+		name      string
+		flags     []string
+		wantMode  string
+		wantInput string
+	}{
+		{"example input by default", nil, "TEST_MODE=true", "Input: puzzle-test.txt (test mode)"},
+		{"real input with -r", []string{"-r"}, "TEST_MODE=false", "Input: puzzleinput.txt (real)"},
+		{"real input with --real", []string{"--real"}, "TEST_MODE=false", "Input: puzzleinput.txt (real)"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir, run := runAOCScript(t)
+			writeSolution(t, dir, 2024, 3, "go", goHello, false)
+			writeSolution(t, dir, 2024, 3, "js", jsHello, false)
+
+			out, code := run(append([]string{"-d", "3", "-y", "2024", "-l", "go,js"}, tt.flags...)...)
+			if code != 0 {
+				t.Fatalf("exit code %d:\n%s", code, out)
+			}
+			for _, want := range []string{
+				"hello from go, " + tt.wantMode,
+				"hello from js, " + tt.wantMode,
+				tt.wantInput,
+			} {
+				if !strings.Contains(out, want) {
+					t.Errorf("output does not contain %q:\n%s", want, out)
+				}
+			}
+		})
+	}
+}
+
+func TestRunAOCMissingExampleInput(t *testing.T) {
+	requireTool(t, "node")
+
+	for _, content := range map[string]*string{"missing": nil, "empty": new(string)} {
+		dir, run := runAOCScript(t)
+		writeSolution(t, dir, 2024, 3, "js", jsHello, false)
+		testInput := filepath.Join(dir, "2024", "day03", "puzzle-test.txt")
+		if content == nil {
+			os.Remove(testInput)
+		} else {
+			os.WriteFile(testInput, []byte(*content), 0644)
+		}
+
+		out, code := run("-d", "3", "-y", "2024", "-l", "js")
+		if code != 1 || !strings.Contains(out, "No example input at 2024/day03/puzzle-test.txt") || !strings.Contains(out, "use -r") {
+			t.Errorf("expected the missing example error, got exit %d:\n%s", code, out)
+		}
+		if strings.Contains(out, "hello from js") {
+			t.Errorf("the solution should not have run:\n%s", out)
+		}
+
+		// --real does not need the example input.
+		out, code = run("-d", "3", "-y", "2024", "-l", "js", "-r")
+		if code != 0 || !strings.Contains(out, "hello from js, TEST_MODE=false") {
+			t.Errorf("--real should run without an example input, got exit %d:\n%s", code, out)
+		}
+	}
 }

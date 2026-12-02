@@ -1,0 +1,20 @@
+#!/bin/bash
+# Regenerates README.md before each commit and stages it when your progress changed.
+# Enable once per clone with: git config core.hooksPath .githooks
+# Skip it for one commit with: git commit --no-verify
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+./aoc-readme.sh --quiet
+
+if ! git ls-files --error-unmatch README.md >/dev/null 2>&1; then
+    # Not tracked yet
+    git add README.md
+elif git diff --quiet -I '^\*README generated on' -- README.md; then
+    # Only the "generated on" timestamp changed: keep the staged version
+    git checkout -- README.md
+else
+    git add README.md
+fi

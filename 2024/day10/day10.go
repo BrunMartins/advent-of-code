@@ -26,7 +26,7 @@ var (
 
 func populateTrails() error {
 	var err error
-	file, err := common.OpenPuzzleInput(&common.Truthy)
+	file, err := common.OpenPuzzleInput(nil)
 
 	if err != nil {
 		return err
