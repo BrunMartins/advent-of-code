@@ -4,7 +4,7 @@
 
 ## 📊 Overall Progress
 
-> **🌟 43/176 🌟** (24% complete)
+> **🌟 45/178 🌟** (25% complete)
 
 ## 📅 Editions
 
@@ -52,11 +52,11 @@
 
 ## 2016
 
-> 🌟 0/50 🌟 (0%)
+> 🌟 2/50 🌟 (4%)
 
 | Day | Status | Language |
 | --- | :---: | --- |
-| Day 1: No Time for a Taxicab | ☆☆ | js |
+| Day 1: No Time for a Taxicab | ★★ | js |
 | Day 2: Bathroom Security | ☆☆ | js |
 | Day 3: Squares With Three Sides | ☆☆ | js |
 | Day 4: Security Through Obscurity | ☆☆ | js |
@@ -135,11 +135,12 @@
 
 ## 2026
 
-> 🌟 2/2 🌟 (100%)
+> 🌟 2/4 🌟 (50%)
 
 | Day | Status | Language |
 | --- | :---: | --- |
 | Day 1: Dusty Shed | ★★ | js |
+| Day 2: Fulminating Farmland | ☆☆ | js |
 
 
 ## 🔗 Links
@@ -150,4 +151,4 @@
 ## 👥 Other People Doing Advent of Code
 
 ---
-*README generated on December 01, 2026 at 19:21*
+*README generated on December 02, 2026 at 15:53*

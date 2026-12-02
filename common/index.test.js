@@ -140,6 +140,10 @@ describe("array and math helpers", () => {
     assert.equal(common.sum([1, 2, -3, 10]), 10);
   });
 
+  test("sum absolute", () => {
+    assert.equal(common.sum([1, 2, -3, 10], true), 13);
+  })
+
   test("createGrid", () => {
     assert.deepEqual(common.createGrid(["ab", "cd"]), [
       ["a", "b"],
