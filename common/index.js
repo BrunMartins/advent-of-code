@@ -177,9 +177,12 @@ function parseNumbers(str, includeNegative = false) {
 /**
  * Sum an array of numbers
  * @param {number[]} numbers - Array of numbers to sum
+ * @param {boolean} abs - Should the numbers be absolute
+ *
  * @returns {number} - Sum of all numbers
  */
-function sum(numbers) {
+function sum(numbers, abs = false) {
+  numbers = abs ? numbers.map(Math.abs) : numbers;
   return numbers.reduce((acc, num) => acc + num, 0);
 }
 
