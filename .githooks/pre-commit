@@ -1,5 +1,6 @@
 #!/bin/bash
-# Regenerates README.md before each commit and stages it when your progress changed.
+# Before each commit: refreshes your stars from adventofcode.com, regenerates
+# README.md, and stages it when your progress changed.
 # Enable once per clone with: git config core.hooksPath .githooks
 # Skip it for one commit with: git commit --no-verify
 
@@ -7,14 +8,25 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
+echo "pre-commit: refreshing your stars from adventofcode.com..."
+if ! go run santas-elf.go --refresh; then
+    echo "pre-commit: could not refresh your stars, so the commit was aborted." >&2
+    echo "pre-commit: fix the error above, or commit without this check: git commit --no-verify" >&2
+    exit 1
+fi
+
+echo "pre-commit: regenerating README.md..."
 ./aoc-readme.sh --quiet
 
 if ! git ls-files --error-unmatch README.md >/dev/null 2>&1; then
     # Not tracked yet
     git add README.md
+    echo "pre-commit: README.md added to the commit"
 elif git diff --quiet -I '^\*README generated on' -- README.md; then
     # Only the "generated on" timestamp changed: keep the staged version
-    git checkout -- README.md
+    git checkout -q -- README.md
+    echo "pre-commit: no progress changes, README.md left as is"
 else
     git add README.md
+    echo "pre-commit: progress changed, README.md added to the commit"
 fi

@@ -8,7 +8,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -49,35 +51,67 @@ func readFile(t *testing.T, path string) string {
 const fakeToken = "test-session"
 
 // fakeAOC serves a minimal stand-in for adventofcode.com and points the tool at it.
-// Requests without the expected session cookie get a 400, like the real site.
-func fakeAOC(t *testing.T, stars map[int]string) *httptest.Server {
+// Like the real site, input and puzzle pages need the session cookie (400
+// without it), while the calendar page is served to logged-out visitors too,
+// with a "[Log In]" link and no stars. Requested paths are recorded.
+type fakeAOCServer struct {
+	*httptest.Server
+	mu    sync.Mutex
+	paths []string
+	stars map[int]string
+}
+
+// setStars changes the star counts the calendar page shows.
+func (f *fakeAOCServer) setStars(stars map[int]string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.stars = stars
+}
+
+func (f *fakeAOCServer) requests() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.paths...)
+}
+
+func fakeAOC(t *testing.T, stars map[int]string) *fakeAOCServer {
 	t.Helper()
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if c, err := r.Cookie("session"); err != nil || c.Value != fakeToken {
-			http.Error(w, "Puzzle inputs differ by user.  Please log in to get your puzzle input.", http.StatusBadRequest)
-			return
-		}
+	f := &fakeAOCServer{stars: stars}
+	f.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		f.mu.Lock()
+		f.paths = append(f.paths, r.URL.Path)
+		f.mu.Unlock()
+
+		c, err := r.Cookie("session")
+		loggedIn := err == nil && c.Value == fakeToken
 		var year, day int
 		var rest string
 		switch {
+		case !loggedIn && strings.Contains(r.URL.Path, "/day/"):
+			http.Error(w, "Puzzle inputs differ by user.  Please log in to get your puzzle input.", http.StatusBadRequest)
 		case strings.HasSuffix(r.URL.Path, "/input"):
 			fmt.Sscanf(r.URL.Path, "/%d/day/%d/input", &year, &day)
 			fmt.Fprintf(w, "input %d-%d\n", year, day)
 		case strings.Contains(r.URL.Path, "/day/"):
 			fmt.Sscanf(r.URL.Path, "/%d/day/%d%s", &year, &day, &rest)
 			fmt.Fprintf(w, "<main><article><h2>--- Day %d: Puzzle %d ---</h2></article></main>", day, day)
+		case !loggedIn:
+			fmt.Sscanf(r.URL.Path, "/%d", &year)
+			fmt.Fprintf(w, `<a href="/%d/auth/login">[Log In]</a><pre class="calendar"></pre>`, year)
 		default:
-			for d, s := range stars {
+			f.mu.Lock()
+			for d, s := range f.stars {
 				fmt.Fprintf(w, `<a aria-label="Day %d, %s" href="/x/day/%d">`, d, s, d)
 			}
+			f.mu.Unlock()
 		}
 	}))
-	t.Cleanup(srv.Close)
+	t.Cleanup(f.Close)
 
 	old := aocBaseURL
-	aocBaseURL = srv.URL
+	aocBaseURL = f.URL
 	t.Cleanup(func() { aocBaseURL = old })
-	return srv
+	return f
 }
 
 func TestDaysInEvent(t *testing.T) {
@@ -396,5 +430,76 @@ func TestTemplates(t *testing.T) {
 		if !strings.Contains(jsSrc, want) {
 			t.Errorf("JS template does not contain %q", want)
 		}
+	}
+}
+
+func TestRefreshProgress(t *testing.T) {
+	srv := fakeAOC(t, map[int]string{1: "two stars", 2: "one star"})
+	chdir(t, t.TempDir())
+
+	// 2016/day01 has no puzzle name yet; 2024/day02 already has one.
+	writeTestFile(t, filepath.Join("2016", "day01", puzzleInputFile), "my input", 0644)
+	writeTestFile(t, filepath.Join("2016", "day01", "completed"), "0", 0644)
+	writeTestFile(t, filepath.Join("2024", "day02", "puzzleName"), "Day 2: Already Known", 0644)
+	writeTestFile(t, filepath.Join("2024", "day02", "day2.go"), "// my solution", 0644)
+	os.MkdirAll("notayear", 0755)
+
+	if err := refreshProgress(fakeToken, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	want := map[string]string{
+		filepath.Join("2016", "day01", "completed"):     "2",
+		filepath.Join("2016", "day01", "puzzleName"):    "Day 1: Puzzle 1",
+		filepath.Join("2016", "day01", puzzleInputFile): "my input", // inputs untouched
+		filepath.Join("2024", "day02", "completed"):     "1",
+		filepath.Join("2024", "day02", "puzzleName"):    "Day 2: Already Known", // not refetched
+		filepath.Join("2024", "day02", "day2.go"):       "// my solution",
+	}
+	for file, content := range want {
+		if got := readFile(t, file); got != content {
+			t.Errorf("%s = %q, want %q", file, got, content)
+		}
+	}
+
+	// One calendar request per year, plus the one missing puzzle name.
+	wantRequests := []string{"/2016", "/2016/day/1", "/2024"}
+	if got := srv.requests(); !reflect.DeepEqual(got, wantRequests) {
+		t.Errorf("requests = %v, want %v", got, wantRequests)
+	}
+
+	// No folders were created for days that don't exist locally.
+	if entries, _ := os.ReadDir("2024"); len(entries) != 1 {
+		t.Errorf("2024 should still have only day02, got %d folders", len(entries))
+	}
+}
+
+func TestRefreshProgressSingleYear(t *testing.T) {
+	srv := fakeAOC(t, map[int]string{1: "one star"})
+	chdir(t, t.TempDir())
+	writeTestFile(t, filepath.Join("2016", "day01", "puzzleName"), "x", 0644)
+	writeTestFile(t, filepath.Join("2024", "day01", "puzzleName"), "x", 0644)
+
+	if err := refreshProgress(fakeToken, []int{2024}); err != nil {
+		t.Fatal(err)
+	}
+	if got := srv.requests(); !reflect.DeepEqual(got, []string{"/2024"}) {
+		t.Errorf("requests = %v, want only /2024", got)
+	}
+}
+
+func TestRefreshProgressExpiredToken(t *testing.T) {
+	fakeAOC(t, map[int]string{1: "two stars"})
+	chdir(t, t.TempDir())
+	writeTestFile(t, filepath.Join("2024", "day01", "puzzleName"), "x", 0644)
+	writeTestFile(t, filepath.Join("2024", "day01", "completed"), "2", 0644)
+
+	err := refreshProgress("expired", nil)
+	if err == nil || !strings.Contains(err.Error(), "2024") {
+		t.Fatalf("expected an error naming 2024, got %v", err)
+	}
+	// The logged-out calendar shows no stars; that must not reset the count.
+	if got := readFile(t, filepath.Join("2024", "day01", "completed")); got != "2" {
+		t.Errorf("completed = %q, want it left at 2", got)
 	}
 }

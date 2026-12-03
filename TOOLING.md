@@ -27,8 +27,7 @@ go run santas-elf.go     # 1. Set up today's puzzle folder and download the inpu
 # 3. Solve it in YYYY/dayNN/dayN.go or dayN.js
 ./aoc-run.sh             # 4. Run on the example until you get the expected answer
 ./aoc-run.sh -r          # 5. Run on your real input and submit the answer
-go run santas-elf.go     # 6. Run again to update your star count
-git commit               # 7. The git hook updates README.md with your progress
+git commit               # 6. The git hook refreshes your stars and updates README.md
 ```
 
 ## Session token
@@ -84,6 +83,7 @@ go run santas-elf.go [OPTIONS]
 | `-y`, `--year <year>` | Puzzle year. Defaults to the current year |
 | `-p`, `--populate` | Set up every day of the year. In a running event, stops at today |
 | `--placeholder` | Create the files but leave `puzzleinput.txt` empty |
+| `--refresh` | Update the star counts of every day folder you already have (only `--year`'s if given) |
 | `-t`, `--token <token>` | Session token (see above) |
 | `-h`, `--help` | Show help |
 
@@ -92,7 +92,11 @@ go run santas-elf.go                          # today's puzzle
 go run santas-elf.go -d 3                     # day 3 of this year
 go run santas-elf.go -d 5 -y 2024             # day 5 of 2024
 go run santas-elf.go --populate --year 2016   # all of 2016
+go run santas-elf.go --refresh                # update your stars for every year
 ```
+
+`--refresh` makes one request per year, because a year's calendar page shows the stars for all its days. It also fetches the puzzle title for any day that has no `puzzleName` yet.
+It never downloads inputs, touches solutions or creates folders, and it fails if your session token has expired instead of resetting your stars to 0.
 
 With no `--day`, it uses today's date. If today is past the last puzzle of the year (for example Dec 20 in a 12-day year), it stops and asks you to pick a day with `--day`.
 
@@ -140,11 +144,14 @@ A language counts as solved when its file is longer than the template: more than
 
 ## Git hook
 
-`.githooks/pre-commit` regenerates `README.md` before every commit:
+`.githooks/pre-commit` runs before every commit and prints what it's doing, since the refresh takes a few seconds:
 
-- If your progress changed (stars, puzzle names or languages), it adds `README.md` to the commit.
-- If only the "README generated on" timestamp changed, it leaves `README.md` as it was, so commits that don't change progress don't touch it.
-- If `aoc-readme.sh` fails, the commit is aborted.
+1. Refreshes your stars for every year with `go run santas-elf.go --refresh`. That's about one request per year to adventofcode.com.
+2. Regenerates `README.md` with `aoc-readme.sh --quiet`.
+3. If your progress changed (stars, puzzle names or languages), it adds `README.md` to the commit.
+   If only the "README generated on" timestamp changed, it leaves `README.md` as it was, so commits that don't change progress don't touch it.
+
+If either step fails, for example when you're offline or your session token has expired, the commit is aborted.
 
 Git doesn't enable hooks from the repo on its own, so run `git config core.hooksPath .githooks` once per clone.
 To skip the hook for one commit, use `git commit --no-verify`.

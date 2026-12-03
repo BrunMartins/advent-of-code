@@ -4,7 +4,7 @@
 
 ## 📊 Overall Progress
 
-> **🌟 47/180 🌟** (26% complete)
+> **🌟 59/180 🌟** (32% complete)
 
 ## 📅 Editions
 
@@ -52,35 +52,35 @@
 
 ## 2016
 
-> 🌟 2/50 🌟 (4%)
+> 🌟 12/50 🌟 (24%)
 
 | Day | Status | Language |
 | --- | :---: | --- |
 | Day 1: No Time for a Taxicab | ★★ | js |
-| Day 2: Bathroom Security | ☆☆ | js |
-| Day 3: Squares With Three Sides | ☆☆ | js |
-| Day 4: Security Through Obscurity | ☆☆ | js |
-| Day 5: How About a Nice Game of Chess? | ☆☆ | js |
-| Day 6: Signals and Noise | ☆☆ | js |
+| Day 2: Bathroom Security | ★★ | js |
+| Day 3: Squares With Three Sides | ★★ | js |
+| Day 4: Security Through Obscurity | ★★ | js |
+| Day 5: How About a Nice Game of Chess? | ★★ | js |
+| Day 6: Signals and Noise | ★★ | js |
 | Day 7: Internet Protocol Version 7 | ☆☆ | js |
 | Day 8: Two-Factor Authentication | ☆☆ | js |
 | Day 9: Explosives in Cyberspace | ☆☆ | js |
 | Day 10: Balance Bots | ☆☆ | js |
 | Day 11: Radioisotope Thermoelectric Generators | ☆☆ | js |
 | Day 12: Leonardo&apos;s Monorail | ☆☆ | js |
-| Day 13 | ☆☆ | go (template) |
-| Day 14 | ☆☆ | go (template) |
-| Day 15 | ☆☆ | go (template) |
-| Day 16 | ☆☆ | go (template) |
-| Day 17 | ☆☆ | go (template) |
-| Day 18 | ☆☆ | go (template) |
-| Day 19 | ☆☆ | go (template) |
-| Day 20 | ☆☆ | go (template) |
-| Day 21 | ☆☆ | go (template) |
-| Day 22 | ☆☆ | go (template) |
-| Day 23 | ☆☆ | go (template) |
-| Day 24 | ☆☆ | go (template) |
-| Day 25 | ☆☆ | go (template) |
+| Day 13: A Maze of Twisty Little Cubicles | ☆☆ | go (template) |
+| Day 14: One-Time Pad | ☆☆ | go (template) |
+| Day 15: Timing is Everything | ☆☆ | go (template) |
+| Day 16: Dragon Checksum | ☆☆ | go (template) |
+| Day 17: Two Steps Forward | ☆☆ | go (template) |
+| Day 18: Like a Rogue | ☆☆ | go (template) |
+| Day 19: An Elephant Named Joseph | ☆☆ | go (template) |
+| Day 20: Firewall Rules | ☆☆ | go (template) |
+| Day 21: Scrambled Letters and Hash | ☆☆ | go (template) |
+| Day 22: Grid Computing | ☆☆ | go (template) |
+| Day 23: Safe Cracking | ☆☆ | go (template) |
+| Day 24: Air Duct Spelunking | ☆☆ | go (template) |
+| Day 25: Clock Signal | ☆☆ | go (template) |
 
 ## 2024
 
@@ -100,19 +100,19 @@
 | Day 10: Hoof It | ☆☆ | go, js |
 | Day 11: Plutonian Pebbles | ☆☆ | js |
 | Day 12: Garden Groups | ☆☆ | js |
-| Day 13 | ☆☆ | go (template) |
-| Day 14 | ☆☆ | go (template) |
-| Day 15 | ☆☆ | go (template) |
-| Day 16 | ☆☆ | go (template) |
-| Day 17 | ☆☆ | go (template) |
-| Day 18 | ☆☆ | go (template) |
-| Day 19 | ☆☆ | go (template) |
-| Day 20 | ☆☆ | go (template) |
-| Day 21 | ☆☆ | go (template) |
-| Day 22 | ☆☆ | go (template) |
-| Day 23 | ☆☆ | go (template) |
-| Day 24 | ☆☆ | go (template) |
-| Day 25 | ☆☆ | go (template) |
+| Day 13: Claw Contraption | ☆☆ | go (template) |
+| Day 14: Restroom Redoubt | ☆☆ | go (template) |
+| Day 15: Warehouse Woes | ☆☆ | go (template) |
+| Day 16: Reindeer Maze | ☆☆ | go (template) |
+| Day 17: Chronospatial Computer | ☆☆ | go (template) |
+| Day 18: RAM Run | ☆☆ | go (template) |
+| Day 19: Linen Layout | ☆☆ | go (template) |
+| Day 20: Race Condition | ☆☆ | go (template) |
+| Day 21: Keypad Conundrum | ☆☆ | go (template) |
+| Day 22: Monkey Market | ☆☆ | go (template) |
+| Day 23: LAN Party | ☆☆ | go (template) |
+| Day 24: Crossed Wires | ☆☆ | go (template) |
+| Day 25: Code Chronicle | ☆☆ | go (template) |
 
 ## 2025
 
@@ -135,13 +135,13 @@
 
 ## 2026
 
-> 🌟 4/6 🌟 (66%)
+> 🌟 6/6 🌟 (100%)
 
 | Day | Status | Language |
 | --- | :---: | --- |
 | Day 1: Dusty Shed | ★★ | js |
 | Day 2: Fulminating Farmland | ★★ | js |
-| Day 3: Foggy Forest | ☆☆ | js |
+| Day 3: Foggy Forest | ★★ | js |
 
 
 ## 🔗 Links
@@ -152,4 +152,4 @@
 ## 👥 Other People Doing Advent of Code
 
 ---
-*README generated on December 03, 2026 at 11:42*
+*README generated on December 03, 2026 at 11:47*

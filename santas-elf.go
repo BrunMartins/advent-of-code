@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -256,6 +257,109 @@ func handleDay(token string, day, year int, placeholder bool) error {
 	return nil
 }
 
+var (
+	yearFolderRegex = regexp.MustCompile(`^\d{4}$`)
+	dayFolderRegex  = regexp.MustCompile(`^day(\d{2})$`)
+)
+
+// yearFolders lists the YYYY folders in the current directory, oldest first.
+func yearFolders() ([]int, error) {
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		return nil, err
+	}
+	var years []int
+	for _, e := range entries {
+		if e.IsDir() && yearFolderRegex.MatchString(e.Name()) {
+			year, _ := strconv.Atoi(e.Name())
+			years = append(years, year)
+		}
+	}
+	return years, nil
+}
+
+// dayFolders lists the days that have a dayNN folder for the year, in order.
+func dayFolders(year int) ([]int, error) {
+	entries, err := os.ReadDir(fmt.Sprintf(yearFolderName, year))
+	if err != nil {
+		return nil, err
+	}
+	var days []int
+	for _, e := range entries {
+		if m := dayFolderRegex.FindStringSubmatch(e.Name()); e.IsDir() && m != nil {
+			day, _ := strconv.Atoi(m[1])
+			days = append(days, day)
+		}
+	}
+	return days, nil
+}
+
+// refreshProgress updates the star count of every existing day folder in the
+// given years (every year folder when years is empty). It makes one request per
+// year for the calendar page, plus one per day that has no puzzle name yet.
+// Inputs and solutions are left untouched, and no new folders are created.
+func refreshProgress(token string, years []int) error {
+	if len(years) == 0 {
+		var err error
+		if years, err = yearFolders(); err != nil {
+			return err
+		}
+	}
+
+	var failed []string
+	for _, year := range years {
+		if err := refreshYear(token, year); err != nil {
+			fmt.Fprintf(os.Stderr, "%d: %v\n", year, err)
+			failed = append(failed, fmt.Sprint(year))
+		}
+	}
+	if len(failed) > 0 {
+		return fmt.Errorf("could not refresh %s", strings.Join(failed, ", "))
+	}
+	return nil
+}
+
+func refreshYear(token string, year int) error {
+	days, err := dayFolders(year)
+	if err != nil || len(days) == 0 {
+		return err
+	}
+
+	page, err := aocGet(token, year, "")
+	if err != nil {
+		return err
+	}
+	// Advent of Code serves the calendar to logged-out visitors too, just
+	// without stars. Saving that would reset every star count to 0.
+	if strings.Contains(page, "/auth/login") {
+		return errors.New("not logged in to adventofcode.com, your session token may have expired")
+	}
+
+	stars := 0
+	for _, day := range days {
+		dir := filepath.Join(fmt.Sprintf(yearFolderName, year), fmt.Sprintf(dayFolderName, day))
+		count := parsePuzzleStars(page, day)
+		if err := createInputFile(dir, count, "completed", true); err != nil {
+			return err
+		}
+		n, _ := strconv.Atoi(count)
+		stars += n
+
+		if name, err := os.ReadFile(filepath.Join(dir, "puzzleName")); err != nil || len(strings.TrimSpace(string(name))) == 0 {
+			title, err := aocPuzzleNameRequest(token, day, year)
+			if err != nil {
+				return fmt.Errorf("day %d: %w", day, err)
+			}
+			if err := createInputFile(dir, title, "puzzleName", true); err != nil {
+				return err
+			}
+		}
+	}
+
+	fmt.Printf("%d: %d/%d stars across %d days\n", year, stars, 2*len(days), len(days))
+	return nil
+}
+
 func handlePopulate(token string, year int, placeholder bool) {
 	lastDay := daysInEvent(year)
 	if year == today.Year() && today.Day() < lastDay {
@@ -335,6 +439,9 @@ Options:
   -p, --populate         Set up every day of the year (up to today while the
                          current year's event is running)
       --placeholder      Create the files without downloading the puzzle input
+      --refresh          Update the star counts of every day folder you already
+                         have (or only --year's), with one request per year.
+                         Downloads no inputs and creates no folders
   -t, --token <token>    AOC session token
   -h, --help             Show this help message
 
@@ -349,12 +456,13 @@ Examples:
   %s -d 5 -y 2024             # Set up day 5 of 2024
   %s --populate --year 2016   # Set up all of 2016
   %s -p --placeholder         # Create this year's files without inputs
+  %s --refresh                # Update your stars for every year
 `,
 		name,
 		shortEventDays, shortEventFirstYear,
 		firstAOCYear, today.Year(),
 		envKey, envFile,
-		name, name, name, name, name)
+		name, name, name, name, name, name)
 }
 
 func main() {
@@ -364,6 +472,7 @@ func main() {
 		populate    bool
 		placeholder bool
 		tokenArg    string
+		refresh     bool
 	)
 
 	flag.IntVar(&day, "day", 0, "Puzzle day")
@@ -373,6 +482,7 @@ func main() {
 	flag.BoolVar(&populate, "populate", false, "Populate a whole year")
 	flag.BoolVar(&populate, "p", false, "Populate a whole year (shorthand)")
 	flag.BoolVar(&placeholder, "placeholder", false, "Create the file structure without downloading puzzle inputs")
+	flag.BoolVar(&refresh, "refresh", false, "Update the star counts of existing day folders")
 	flag.StringVar(&tokenArg, "token", "", "AOC session token")
 	flag.StringVar(&tokenArg, "t", "", "AOC session token (shorthand)")
 	flag.CommandLine.SetOutput(os.Stdout)
@@ -385,7 +495,19 @@ func main() {
 		os.Exit(2)
 	}
 
-	day, year, err := resolveDayAndYear(day, year, populate, today)
+	// Lets tests point the tool at a stand-in for adventofcode.com.
+	if url := os.Getenv("AOC_BASE_URL"); url != "" {
+		aocBaseURL = url
+	}
+
+	if refresh && (day != 0 || populate || placeholder) {
+		fmt.Fprintln(os.Stderr, "Error: --refresh can't be combined with --day, --populate or --placeholder")
+		os.Exit(2)
+	}
+
+	refreshYearGiven := year != 0
+	// When refreshing, there is no day to pick, so resolve as if populating.
+	day, year, err := resolveDayAndYear(day, year, populate || refresh, today)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(2)
@@ -393,8 +515,20 @@ func main() {
 
 	token, err := getToken(tokenArg)
 	if err != nil {
-		fmt.Printf("Error retrieving token: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error retrieving token: %v\n", err)
 		os.Exit(1)
+	}
+
+	if refresh {
+		var years []int
+		if refreshYearGiven {
+			years = []int{year}
+		}
+		if err := refreshProgress(token, years); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		return
 	}
 
 	if populate {
