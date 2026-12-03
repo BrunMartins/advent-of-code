@@ -4,7 +4,7 @@
 
 ## 📊 Overall Progress
 
-> **🌟 47/178 🌟** (26% complete)
+> **🌟 47/180 🌟** (26% complete)
 
 ## 📅 Editions
 
@@ -135,12 +135,13 @@
 
 ## 2026
 
-> 🌟 4/4 🌟 (100%)
+> 🌟 4/6 🌟 (66%)
 
 | Day | Status | Language |
 | --- | :---: | --- |
 | Day 1: Dusty Shed | ★★ | js |
 | Day 2: Fulminating Farmland | ★★ | js |
+| Day 3: Foggy Forest | ☆☆ | js |
 
 
 ## 🔗 Links
@@ -151,4 +152,4 @@
 ## 👥 Other People Doing Advent of Code
 
 ---
-*README generated on December 02, 2026 at 15:54*
+*README generated on December 03, 2026 at 11:42*
